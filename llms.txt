@@ -1,0 +1,13 @@
+# SuperMacaw Flutter SDK · 0.1.0 beta
+
+Install from the tagged Git repository https://github.com/heyalizaid/supermacaw-flutter.git with ref 0.1.0. Read README.md, example/lib/main.dart and the SuperMacaw SDK License. Registry publication is pending. Hosted tracking requires a mobile-enabled SuperMacaw API and brand. Authorized accounts may test after rollout. Live tracking needs paid coverage, a live program and a valid app key.
+
+Prompt for my coding agent
+
+Inspect my Flutter app, existing consent, Android and iOS configuration, router, login and subscription stack. Use my brand’s public smpk_ key and optional exact link host. Never request secrets, real user records or signing credentials in chat. Add the package to pubspec.yaml and rebuild native targets. Use Android API 24+, iOS 15+, Flutter 3.29+ and Dart 3.7+.
+
+After consent, initialize one SuperMacaw(publishableKey: key, linkHost: host, test: true). Explain partner measurement via NSUserTrackingUsageDescription and require iOS ATT authorization. Keep normal app access for people who decline. Configure Universal Links and Android App Links, exact /sm/PUBLIC_KEY routing and fixed browser fallback. Await start(initialLink: uri) once. Forward later Uri values via handleURL(uri) from the existing router. The Play Install Referrer bridge runs automatically. For an iOS install use an explicit code via redeem(code), the original link or a signed-in account handoff. Leave unknown installs unmatched. Never fingerprint or read the clipboard.
+
+Call identify(accountId) at login and signup(accountId) only after new registration. Send installId() to my authenticated backend. Derive the account ID server-side, sign mobile.verify and require independent proof to claim a verified install. Use the same opaque ID with RevenueCat or Superwall. Keep purchases, refunds and renewals on verified webhooks. Close the client on disposal or consent withdrawal.
+
+Run flutter analyze and flutter test. Test denied consent, cold/warm links, retries, organic opens, reinstallation and cross-provider duplicate transactions. Keep test traffic separate. Explain remaining signing, device and provider setup and any unavailable backend checks.

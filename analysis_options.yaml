@@ -1,0 +1,12 @@
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+linter:
+  rules:
+    - avoid_print
+    - cancel_subscriptions
+    - close_sinks
+    - no_duplicate_case_values
+    - unawaited_futures
+    - use_rethrow_when_possible

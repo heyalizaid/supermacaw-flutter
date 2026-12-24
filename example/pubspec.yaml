@@ -1,0 +1,15 @@
+name: supermacaw_example
+description: Test partner attribution with the SuperMacaw Flutter plugin.
+publish_to: none
+version: 0.1.0+1
+environment:
+  sdk: ^3.7.0
+  flutter: '>=3.29.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  supermacaw:
+    path: ../
+  app_links: '>=6.4.1 <8.0.0'
+flutter:
+  uses-material-design: true
