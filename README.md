@@ -18,7 +18,7 @@ Use Flutter 3.29 or later with Dart 3.7 or later, Android API 24 or later and iO
 
 ### Install from pub.dev
 
-Once [pub.dev](https://pub.dev/) lists `supermacaw` version `0.1.2`, run this command in your Flutter application directory.
+To install [supermacaw 0.1.2 from pub.dev](https://pub.dev/packages/supermacaw/versions/0.1.2), run this command in your Flutter application directory.
 
 ```sh
 flutter pub add supermacaw:0.1.2
@@ -28,7 +28,7 @@ The first release uses an individual uploader account. Pub.dev may display **unv
 
 ### Install the Git release
 
-While the registry release is pending or if your project pins Git dependencies, merge this entry into the existing `dependencies` in `pubspec.yaml`.
+If your project pins Git dependencies, merge this entry into the existing `dependencies` in `pubspec.yaml`.
 
 ```yaml
 dependencies:
