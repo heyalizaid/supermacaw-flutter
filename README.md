@@ -71,7 +71,7 @@ For installed apps, configure verified [Android App Links](https://developer.and
 
 ## Run the example and tests
 
-From a fresh checkout with Flutter on your path, run these commands.
+Use Flutter 3.50 or later for the example, which uses the standalone Material UI package. The plugin itself has no dependency on a design library. From a fresh checkout with Flutter on your path, run these commands.
 
 ```sh
 flutter pub get
