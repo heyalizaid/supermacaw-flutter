@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name = "supermacaw"
-  s.version = "0.1.0"
+  s.version = "0.1.1"
   s.summary = "SuperMacaw partner attribution for Flutter."
   s.homepage = "https://github.com/heyalizaid/supermacaw-flutter"
   s.license = { :file => "../LICENSE" }

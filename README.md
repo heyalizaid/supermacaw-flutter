@@ -1,6 +1,10 @@
-# SuperMacaw for Flutter · Beta 0.1.0
+# SuperMacaw for Flutter · Beta 0.1.1
 
-Connect a partner referral to a first open, a signed-in account and future purchases. Your Flutter app collects referral evidence. Your backend verifies the account. RevenueCat, Superwall or your own verified payment flow supplies transactions.
+## What is SuperMacaw?
+
+[SuperMacaw](https://supermacaw.com) helps founders run partner programs for websites and mobile apps. A creator shares a referral link, a customer signs up and a verified payment determines what the creator earns.
+
+This plugin connects a referral to a first open and a signed-in Flutter account on Android or iOS. Your backend verifies the account. RevenueCat, Superwall or your own verified payment flow supplies transactions. Only the app's publishable key belongs in Flutter.
 
 > **Availability**
 >
@@ -8,17 +12,19 @@ Connect a partner referral to a first open, a signed-in account and future purch
 
 ## Install from Git
 
-Add the plugin under `dependencies` in your app’s `pubspec.yaml`. The Git dependency is the installation path for this beta. Registry publication is pending.
+Pub.dev publication is pending. Use the tagged Git release in your app's `pubspec.yaml`. Merge this entry into your existing `dependencies`.
 
 ```yaml
 dependencies:
   supermacaw:
     git:
       url: https://github.com/heyalizaid/supermacaw-flutter.git
-      ref: 0.1.0
+      ref: 0.1.1
 ```
 
-Use Flutter 3.29 or later with Dart 3.7 or later. Set the Android minimum SDK to 24 and the iOS deployment target to 15.0 or later. Run `flutter pub get` and rebuild both targets. A hot restart cannot add native plugin code. The plugin supports Flutter’s Android embedding and iOS builds using either CocoaPods or Swift Package Manager.
+Use Flutter 3.29 or later with Dart 3.7 or later. Set the Android minimum SDK to 24 and the iOS deployment target to 15.0 or later. Run `flutter pub get`, commit the app lockfile and rebuild both targets. A hot restart cannot add native plugin code. The plugin supports Flutter’s Android embedding and iOS builds using either CocoaPods or Swift Package Manager.
+
+Once pub.dev lists this exact version, new projects can use `flutter pub add supermacaw:0.1.1`. Choose one source per application.
 
 ## Start once after consent
 

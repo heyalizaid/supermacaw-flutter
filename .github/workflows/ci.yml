@@ -2,27 +2,54 @@ name: Flutter plugin
 on:
   push:
     branches: [main]
-    tags: ["[0-9]*.[0-9]*.[0-9]*"]
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
   pull_request:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  test:
+  preflight:
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: subosito/flutter-action@v2
+          fetch-depth: 0
+      - name: Check release metadata, tracked files and tag ancestry
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(--tracked)
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            git merge-base --is-ancestor HEAD refs/remotes/origin/main
+            args+=(--tag "$GITHUB_REF_NAME")
+          fi
+          git ls-files -z | python3 .github/check_release.py "${args[@]}"
+  test:
+    needs: preflight
+    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
+          flutter-version: "3.50.4"
           cache: true
       - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test example/lib tool
       - run: flutter analyze
       - run: flutter test
       - run: flutter pub publish --dry-run
   native:
+    needs: preflight
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -33,17 +60,18 @@ jobs:
             platform: ios
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         if: matrix.platform == 'android'
         with:
           distribution: temurin
           java-version: "17"
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
           channel: stable
+          flutter-version: "3.50.4"
           cache: true
       - run: flutter pub get
       - run: dart run tool/prepare_example.dart
@@ -55,3 +83,47 @@ jobs:
       - if: matrix.platform == 'ios'
         run: flutter build ios --simulator --debug --no-codesign
         working-directory: example
+  release:
+    if: >-
+      github.repository == 'heyalizaid/supermacaw-flutter' &&
+      github.event_name == 'push' && github.ref_type == 'tag' &&
+      github.event.created && !github.event.deleted && !github.event.forced &&
+      vars.RELEASE_APPROVED_TAG == github.ref_name
+    needs: [test, native]
+    environment: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Publish approved GitHub release notes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/contents/CHANGELOG.md?ref=$GITHUB_SHA" \
+            -H 'Accept: application/vnd.github.raw+json' | \
+            awk -v tag="$GITHUB_REF_NAME" '/^## / { active = ($0 == "## " tag); next } active { print }' > "$RUNNER_TEMP/notes.md"
+          grep -q '^- ' "$RUNNER_TEMP/notes.md"
+          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+              --verify-tag --notes-file "$RUNNER_TEMP/notes.md" --title "SuperMacaw for Flutter $GITHUB_REF_NAME"
+          fi
+  publish:
+    if: >-
+      github.repository == 'heyalizaid/supermacaw-flutter' &&
+      github.event_name == 'push' && github.ref_type == 'tag' &&
+      github.event.created && !github.event.deleted && !github.event.forced &&
+      vars.PUB_DEV_PUBLISH_ENABLED == 'true' &&
+      vars.PUB_DEV_APPROVED_TAG == github.ref_name
+    needs: [test, native]
+    permissions:
+      id-token: write
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0
+    with:
+      environment: pub.dev
+      use-flutter: true
+      ignore-warnings: false

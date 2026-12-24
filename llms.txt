@@ -1,6 +1,6 @@
-# SuperMacaw Flutter SDK · 0.1.0 beta
+# SuperMacaw Flutter SDK · 0.1.1 beta
 
-Install from the tagged Git repository https://github.com/heyalizaid/supermacaw-flutter.git with ref 0.1.0. Read README.md, example/lib/main.dart and the SuperMacaw SDK License. Registry publication is pending. Hosted tracking requires a mobile-enabled SuperMacaw API and brand. Authorized accounts may test after rollout. Live tracking needs paid coverage, a live program and a valid app key.
+Install from the tagged Git repository https://github.com/heyalizaid/supermacaw-flutter.git with ref 0.1.1. Read README.md, example/lib/main.dart and the SuperMacaw SDK License. Registry publication is pending. Hosted tracking requires a mobile-enabled SuperMacaw API and brand. Authorized accounts may test after rollout. Live tracking needs paid coverage, a live program and a valid app key.
 
 Prompt for my coding agent
 
