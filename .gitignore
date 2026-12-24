@@ -14,6 +14,13 @@ pubspec.lock
 *.p12
 *.mobileprovision
 .env*
+*.pem
+*.key
+*.pfx
+*credentials.json
+pub-tokens.json
+.netrc
+.npmrc
 .gradle/
 .swiftpm/
 .build/

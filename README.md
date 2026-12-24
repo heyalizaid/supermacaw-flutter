@@ -1,4 +1,4 @@
-# SuperMacaw for Flutter · Beta 0.1.1
+# SuperMacaw for Flutter · Beta 0.1.2
 
 ## What is SuperMacaw?
 
@@ -6,25 +6,39 @@
 
 This plugin connects a referral to a first open and a signed-in Flutter account on Android or iOS. Your backend verifies the account. RevenueCat, Superwall or your own verified payment flow supplies transactions. Only the app's publishable key belongs in Flutter.
 
+**Need help?** Email [support@supermacaw.com](mailto:support@supermacaw.com) with your Flutter version, platform, package version and sanitized error code. Keep customer IDs, referral URLs and credentials out of your message.
+
 > **Availability**
 >
-> Mobile support has not yet been deployed to SuperMacaw’s production API. You can build the plugin and run the fixtures now. Hosted events require rollout and a mobile-enabled brand. Authorized SuperMacaw accounts can test with their app’s publishable key. Live tracking requires a valid key, an active program and paid coverage.
+> You can build the plugin and run its local fixtures independently of the hosted service. Hosted events require the mobile API rollout and a mobile-enabled brand. Authorized SuperMacaw accounts can test with their app’s publishable key. Live tracking requires a valid key, an active program and paid coverage.
 
-## Install from Git
+## Install the Flutter plugin
 
-Pub.dev publication is pending. Use the tagged Git release in your app's `pubspec.yaml`. Merge this entry into your existing `dependencies`.
+Use Flutter 3.29 or later with Dart 3.7 or later, Android API 24 or later and iOS 15.0 or later. Choose one installation source per app.
+
+### Install from pub.dev
+
+Once [pub.dev](https://pub.dev/) lists `supermacaw` version `0.1.2`, run this command in your Flutter application directory.
+
+```sh
+flutter pub add supermacaw:0.1.2
+```
+
+The first release uses an individual uploader account. Pub.dev may display **unverified uploader**. Check that the package links to the [SuperMacaw Flutter repository](https://github.com/heyalizaid/supermacaw-flutter) and review the [SDK license](LICENSE).
+
+### Install the Git release
+
+While the registry release is pending or if your project pins Git dependencies, merge this entry into the existing `dependencies` in `pubspec.yaml`.
 
 ```yaml
 dependencies:
   supermacaw:
     git:
       url: https://github.com/heyalizaid/supermacaw-flutter.git
-      ref: 0.1.1
+      ref: 0.1.2
 ```
 
-Use Flutter 3.29 or later with Dart 3.7 or later. Set the Android minimum SDK to 24 and the iOS deployment target to 15.0 or later. Run `flutter pub get`, commit the app lockfile and rebuild both targets. A hot restart cannot add native plugin code. The plugin supports Flutter’s Android embedding and iOS builds using either CocoaPods or Swift Package Manager.
-
-Once pub.dev lists this exact version, new projects can use `flutter pub add supermacaw:0.1.1`. Choose one source per application.
+Run `flutter pub get` after editing the file. For either source, commit the app lockfile and rebuild both native targets. A hot restart cannot add native plugin code. The plugin supports Flutter’s Android embedding and iOS builds using either CocoaPods or Swift Package Manager.
 
 ## Start once after consent
 

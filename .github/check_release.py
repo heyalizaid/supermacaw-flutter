@@ -35,8 +35,14 @@ check("SuperMacaw SDK License" in read("LICENSE"), "Include the customer license
 readme = read("README.md")
 check("## What is SuperMacaw?" in readme, "Explain the product in README.md.")
 check(f"Beta {version}" in readme.splitlines()[0], "Update the README version.")
-check(version in read("llms.txt"), "Update the coding agent instructions.")
-check(f"ref: {version}" in readme and f"supermacaw:{version}" in readme, "Update both installation examples.")
+command = f"flutter pub add supermacaw:{version}"
+check(f"ref {version}" in read("llms.txt") and command in read("llms.txt"), "Update the coding agent instructions.")
+check(f"ref: {version}" in readme and command in readme, "Update both installation examples.")
+check("mailto:support@supermacaw.com" in readme, "Include the official support address.")
+for path in [".gitignore", ".pubignore"]:
+    rules = set(read(path).splitlines())
+    check({"*credentials.json", "pub-tokens.json", "*.pem", "*.key", ".env*"} <= rules,
+          "Exclude package credentials and private keys.")
 pubspec = read("pubspec.yaml")
 check(re.search(r"^name: supermacaw$", pubspec, re.M), "Unexpected package name.")
 check(not re.search(r"^publish_to:", pubspec, re.M), "Use only the default pub.dev registry.")
@@ -58,9 +64,10 @@ if options.tracked:
             continue
         file = Path(raw.decode("utf-8"))
         check(file.is_file() and not file.is_symlink(), "Release files must be regular files.")
-        check(not file.name.startswith(".env") and file.suffix.lower() not in {
-            ".pem", ".p8", ".p12", ".jks", ".key", ".keystore", ".mobileprovision"
-        } and file.name not in {"credentials.json", "local.properties", ".npmrc", ".netrc"},
+        name = file.name.lower()
+        check(not name.startswith(".env") and not name.endswith("credentials.json") and file.suffix.lower() not in {
+            ".pem", ".p8", ".p12", ".pfx", ".jks", ".key", ".keystore", ".mobileprovision"
+        } and name not in {"pub-tokens.json", "local.properties", ".npmrc", ".netrc"},
               "Remove private configuration files.")
         data = file.read_bytes()
         check(b"\0" not in data and not sensitive.search(data),

@@ -2,6 +2,13 @@
 
 This package follows semantic versioning.
 
+## 0.1.2
+
+- Added the public support address and a short checklist for reporting errors safely.
+- Documented the pinned pub.dev command, the individual uploader and the Git fallback for the first registry release.
+- Excluded package manager credentials and private key files from Git and pub.dev archives.
+- Preserved the tracking API, SDK license and platform requirements.
+
 ## 0.1.1
 
 - Documented the app, server and payment provider responsibilities and the pinned installation options.

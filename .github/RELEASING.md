@@ -27,14 +27,16 @@ CI runs with read-only repository access. The preflight checks package metadata,
 1. Pick a new numeric `major.minor.patch` version. Increment the patch for fixes, the minor for compatible additions and the major for incompatible API changes. During the 0.x beta, call out breaking changes and migration steps explicitly.
 2. Add a new `## X.Y.Z` section at the top of `CHANGELOG.md` with at least one bullet. Update the version in the README and the agent instructions. Run `python3 .github/check_release.py --tag X.Y.Z` with the intended version.
 3. Review the passing CI run on the exact release commit. To create a GitHub Release, set the repository Actions variable `RELEASE_APPROVED_TAG` to the approved version before pushing its tag. Leave it unset for Git-only distribution.
-4. Push a single new numeric tag, for example `0.1.1`, with no prefix. Never move an existing tag. A GitHub Release, if requested, requires the protected environment approval. Review the tag and commit before approving it.
+4. Push a single new numeric tag, for example `0.1.2`, with no prefix. Never move an existing tag. A GitHub Release, if requested, requires the protected environment approval. Review the tag and commit before approving it.
 5. Verify the release page and a fresh consumer installation. Clear the approval variable. Rerunning a completed GitHub release leaves existing release notes untouched. Manual workflow dispatch runs checks only.
 
 ## First pub.dev upload
 
 [Pub.dev requires a first manual publication](https://dart.dev/tools/pub/automated-publishing) before it supports GitHub Actions. Keep `PUB_DEV_PUBLISH_ENABLED` and `PUB_DEV_APPROVED_TAG` unset. Confirm package availability, account ownership and distribution rights. Read the [publishing policy](https://pub.dev/policy). Published versions are normally permanent.
 
-From a clean checkout of the exact approved tag, rerun the dry run. The authorized account holder can then run `flutter pub publish`, review the file list, complete Google authentication and confirm publication. Keep OAuth codes and account credentials out of logs, chat and Actions secrets. Verify the released version and install it in a clean app using `flutter pub add supermacaw:X.Y.Z`. Update the public installation status after the release appears.
+From a clean checkout of the exact approved tag, rerun the dry run. The authorized account holder can then run `flutter pub publish`, review the file list, confirm the package, version and destination, and complete Google authentication. Use the existing individual account. Pub.dev labels an individual uploader as unverified. A verified publisher transfer is a separate decision. Never share the account email, authorization URLs, OAuth codes or credentials in logs, chat or Actions secrets.
+
+Confirm that the published package links to this repository and lists the intended SDK license. Install the first registry version in an empty application using `flutter pub add supermacaw:0.1.2`. Check the lockfile and build both targets before updating public installation status.
 
 ## Future pub.dev uploads
 
