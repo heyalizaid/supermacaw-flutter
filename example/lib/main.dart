@@ -37,10 +37,12 @@ class _PartnerDemoState extends State<PartnerDemo> {
         pending = uri;
         return;
       }
-      unawaited(run(() async {
-        final receipt = await sdk.handleURL(uri);
-        if (receipt != null) show(receipt);
-      }));
+      unawaited(
+        run(() async {
+          final receipt = await sdk.handleURL(uri);
+          if (receipt != null) show(receipt);
+        }),
+      );
     }, onError: (Object _) => update('Unable to read the incoming link.'));
   }
 
@@ -57,7 +59,9 @@ class _PartnerDemoState extends State<PartnerDemo> {
   }
 
   void show(SuperMacawReceipt receipt) {
-    update(receipt.attributed ? 'Referral matched' : 'Open recorded without a match');
+    update(
+      receipt.attributed ? 'Referral matched' : 'Open recorded without a match',
+    );
   }
 
   Future<void> run(Future<void> Function() action) async {
@@ -127,50 +131,78 @@ class _PartnerDemoState extends State<PartnerDemo> {
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 42),
             children: [
-              const Text('SuperMacaw · Test mode', style: TextStyle(color: Color(0xff006fd3))),
+              const Text(
+                'SuperMacaw · Test mode',
+                style: TextStyle(color: Color(0xff006fd3)),
+              ),
               const SizedBox(height: 14),
-              const Text('Follow a referral',
-                  style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
+              const Text(
+                'Follow a referral',
+                style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 12),
-              const Text('Allow this demo to share an installation ID and referral evidence to measure partner activity. No live revenue or commissions.'),
+              const Text(
+                'Allow this demo to share an installation ID and referral evidence to measure partner activity. No live revenue or commissions.',
+              ),
               const SizedBox(height: 24),
               Card(
                 color: Colors.white,
                 child: Padding(
                   padding: const EdgeInsets.all(20),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Semantics(liveRegion: true, child: Text(busy ? 'Checking…' : status)),
-                    const SizedBox(height: 16),
-                    if (sdk == null)
-                      FilledButton(
-                        onPressed: busy ? null : () => run(begin),
-                        child: const Text('Allow and test first open'),
-                      )
-                    else ...[
-                      TextField(controller: code, autocorrect: false,
-                          decoration: const InputDecoration(labelText: 'Test code or click ID')),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(busy ? 'Checking…' : status),
+                      ),
                       const SizedBox(height: 16),
-                      FilledButton(
-                        onPressed: busy ? null : () => run(() async => show(await sdk.redeem(code.text))),
-                        child: const Text('Check referral'),
-                      ),
-                      OutlinedButton(
-                        onPressed: busy ? null : () => run(() async {
-                          await sdk.identify('demo_42');
-                          await sdk.signup('demo_42');
-                          update('Signup observed. Server verification is separate.');
-                        }),
-                        child: const Text('Simulate signup'),
-                      ),
-                      OutlinedButton(
-                        onPressed: busy ? null : () => run(() async {
-                          await sdk.track('tutorial.done');
-                          update('Test event recorded');
-                        }),
-                        child: const Text('Finish tutorial'),
-                      ),
+                      if (sdk == null)
+                        FilledButton(
+                          onPressed: busy ? null : () => run(begin),
+                          child: const Text('Allow and test first open'),
+                        )
+                      else ...[
+                        TextField(
+                          controller: code,
+                          autocorrect: false,
+                          decoration: const InputDecoration(
+                            labelText: 'Test code or click ID',
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        FilledButton(
+                          onPressed: busy
+                              ? null
+                              : () => run(
+                                  () async => show(await sdk.redeem(code.text)),
+                                ),
+                          child: const Text('Check referral'),
+                        ),
+                        OutlinedButton(
+                          onPressed: busy
+                              ? null
+                              : () => run(() async {
+                                  await sdk.identify('demo_42');
+                                  await sdk.signup('demo_42');
+                                  update(
+                                    'Signup observed. Server verification is separate.',
+                                  );
+                                }),
+                          child: const Text('Simulate signup'),
+                        ),
+                        OutlinedButton(
+                          onPressed: busy
+                              ? null
+                              : () => run(() async {
+                                  await sdk.track('tutorial.done');
+                                  update('Test event recorded');
+                                }),
+                          child: const Text('Finish tutorial'),
+                        ),
+                      ],
                     ],
-                  ]),
+                  ),
                 ),
               ),
             ],

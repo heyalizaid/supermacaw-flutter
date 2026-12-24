@@ -37,7 +37,8 @@ class Harness {
         return install;
       case 'uuid':
         sequence++;
-        return '196e4b4a-7253-4ca0-a913-' + sequence.toString().padLeft(12, '0');
+        return '196e4b4a-7253-4ca0-a913-' +
+            sequence.toString().padLeft(12, '0');
       case 'playReferrer':
         playReads++;
         return completed ? null : referrer;
@@ -58,13 +59,16 @@ class Harness {
     if (status == 0) throw http.ClientException('Private network detail');
     if (status == 204) return http.Response('', 204);
     final e = event(requests.length - 1);
-    return http.Response(jsonEncode(<String, Object?>{
-      'installId': status == 201 ? click : install,
-      'firstOpen': requests.length == 1,
-      'attributed': e['ref'] != null || e['clickId'] != null,
-      'clickId': e['clickId'],
-      'verified': false,
-    }), status);
+    return http.Response(
+      jsonEncode(<String, Object?>{
+        'installId': status == 201 ? click : install,
+        'firstOpen': requests.length == 1,
+        'attributed': e['ref'] != null || e['clickId'] != null,
+        'clickId': e['clickId'],
+        'verified': false,
+      }),
+      status,
+    );
   });
 }
 
@@ -76,7 +80,8 @@ SuperMacaw sdk({bool test = false}) =>
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   late Harness sink;
   setUp(() {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
@@ -109,8 +114,10 @@ void main() {
       client.track('tutorial.done'),
     ]);
     expect(sink.requests.length, 4);
-    expect(sink.requests.first.url.toString(),
-        'https://api.supermacaw.com/api/mobile/v1/events');
+    expect(
+      sink.requests.first.url.toString(),
+      'https://api.supermacaw.com/api/mobile/v1/events',
+    );
     expect(sink.requests.first.headers['Authorization'], 'Bearer $key');
     expect(sink.requests.first.method, 'POST');
     expect(sink.event(0)['clickId'], click);
@@ -121,43 +128,56 @@ void main() {
     expect(sink.event(2)['customerId'], 'acct_42');
     expect(sink.event(3)['name'], 'tutorial.done');
     expect(sink.event(3).containsKey('customerId'), isFalse);
-    expect(sink.requests.map((r) => r.body).join(), isNot(contains('campaign')));
+    expect(
+      sink.requests.map((r) => r.body).join(),
+      isNot(contains('campaign')),
+    );
     expect(sink.scopes.toSet(), {'live-$key'});
     client.close();
   });
 
-  scenario('direct cold link outranks Play and coalesces concurrent starts', () async {
-    sink.referrer = 'sm_click=$click';
-    final client = sdk();
-    final results = await Future.wait([client.start(initialLink: link), client.start()]);
-    expect(results.first, same(results.last));
-    expect(sink.requests.length, 1);
-    expect(sink.event(0)['ref'], 'river');
-    expect(sink.requests.first.body, isNot(contains('unused')));
-    expect(sink.playReads, 0);
-    expect(sink.completed, isTrue);
-    client.close();
-  });
+  scenario(
+    'direct cold link outranks Play and coalesces concurrent starts',
+    () async {
+      sink.referrer = 'sm_click=$click';
+      final client = sdk();
+      final results = await Future.wait([
+        client.start(initialLink: link),
+        client.start(),
+      ]);
+      expect(results.first, same(results.last));
+      expect(sink.requests.length, 1);
+      expect(sink.event(0)['ref'], 'river');
+      expect(sink.requests.first.body, isNot(contains('unused')));
+      expect(sink.playReads, 0);
+      expect(sink.completed, isTrue);
+      client.close();
+    },
+  );
 
-  scenario('iOS handles unmatched open, warm link, code and account handoff', () async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    final client = sdk();
-    expect(await SuperMacaw.requestTrackingAuthorization(), isTrue);
-    final receipt = await client.start();
-    expect(receipt.attributed, isFalse);
-    expect(sink.event(0)['platform'], 'ios');
-    expect((await client.handleURL(link))?.attributed, isTrue);
-    await client.redeem(' river ');
-    await client.redeem(click);
-    expect(sink.event(2)['ref'], 'river');
-    expect(sink.event(3)['clickId'], click);
-    expect(sink.playReads, 0);
-    client.close();
-  });
+  scenario(
+    'iOS handles unmatched open, warm link, code and account handoff',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      final client = sdk();
+      expect(await SuperMacaw.requestTrackingAuthorization(), isTrue);
+      final receipt = await client.start();
+      expect(receipt.attributed, isFalse);
+      expect(sink.event(0)['platform'], 'ios');
+      expect((await client.handleURL(link))?.attributed, isTrue);
+      await client.redeem(' river ');
+      await client.redeem(click);
+      expect(sink.event(2)['ref'], 'river');
+      expect(sink.event(3)['clickId'], click);
+      expect(sink.playReads, 0);
+      client.close();
+    },
+  );
 
   scenario('test links and installation scope stay isolated', () async {
-    final preview = Uri.https('api.supermacaw.com', '/api/mobile/r/$key',
-        {'ref': 'smtest_fixture'});
+    final preview = Uri.https('api.supermacaw.com', '/api/mobile/r/$key', {
+      'ref': 'smtest_fixture',
+    });
     final live = sdk();
     expect(await live.handleURL(preview), isNull);
     final client = SuperMacaw(publishableKey: key, test: true);
@@ -190,11 +210,19 @@ void main() {
   });
 
   scenario('invalid key, host, identity, code and event never send', () async {
-    expect(() => SuperMacaw(publishableKey: 'secret'), failure(SuperMacawError.configuration));
-    expect(() => SuperMacaw(publishableKey: key, linkHost: 'https://$host'),
-        failure(SuperMacawError.configuration));
+    expect(
+      () => SuperMacaw(publishableKey: 'secret'),
+      failure(SuperMacawError.configuration),
+    );
+    expect(
+      () => SuperMacaw(publishableKey: key, linkHost: 'https://$host'),
+      failure(SuperMacawError.configuration),
+    );
     final client = sdk();
-    await expectLater(client.signup('bad@example.org'), failure(SuperMacawError.input));
+    await expectLater(
+      client.signup('bad@example.org'),
+      failure(SuperMacawError.input),
+    );
     await expectLater(client.identify(''), failure(SuperMacawError.input));
     await expectLater(client.track('bad name'), failure(SuperMacawError.input));
     await expectLater(client.redeem('x'), failure(SuperMacawError.input));
@@ -202,43 +230,52 @@ void main() {
     client.close();
   });
 
-  scenario('denied permission, bad storage and closed client fail safely', () async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    final client = sdk();
-    sink.allowed = false;
-    expect(await SuperMacaw.requestTrackingAuthorization(), isFalse);
-    await expectLater(client.start(), failure(SuperMacawError.consent));
-    sink.allowed = true;
-    sink.storageError = true;
-    await expectLater(client.start(), failure(SuperMacawError.storage));
-    client.close();
-    await expectLater(client.installId(), failure(SuperMacawError.closed));
-    expect(sink.requests, isEmpty);
-  });
+  scenario(
+    'denied permission, bad storage and closed client fail safely',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      final client = sdk();
+      sink.allowed = false;
+      expect(await SuperMacaw.requestTrackingAuthorization(), isFalse);
+      await expectLater(client.start(), failure(SuperMacawError.consent));
+      sink.allowed = true;
+      sink.storageError = true;
+      await expectLater(client.start(), failure(SuperMacawError.storage));
+      client.close();
+      await expectLater(client.installId(), failure(SuperMacawError.closed));
+      expect(sink.requests, isEmpty);
+    },
+  );
 
-  scenario('transient server and network failures use identical event bodies', () async {
-    final client = sdk();
-    sink.statuses.addAll([503, 200, 0, 200]);
-    await client.start();
-    await client.identify('acct_42');
-    expect(sink.requests[0].body, sink.requests[1].body);
-    expect(sink.requests[2].body, sink.requests[3].body);
-    expect(sink.event(0)['eventId'], isNot(sink.event(2)['eventId']));
-    client.close();
-  });
+  scenario(
+    'transient server and network failures use identical event bodies',
+    () async {
+      final client = sdk();
+      sink.statuses.addAll([503, 200, 0, 200]);
+      await client.start();
+      await client.identify('acct_42');
+      expect(sink.requests[0].body, sink.requests[1].body);
+      expect(sink.requests[2].body, sink.requests[3].body);
+      expect(sink.event(0)['eventId'], isNot(sink.event(2)['eventId']));
+      client.close();
+    },
+  );
 
-  scenario('rejection preserves Play evidence, retry permits later success', () async {
-    final client = sdk();
-    sink.referrer = 'sm_click=$click';
-    sink.statuses.add(409);
-    await expectLater(client.start(), failure(SuperMacawError.rejected));
-    expect(sink.completed, isFalse);
-    await client.start();
-    expect(sink.requests.length, 2);
-    expect(sink.event(1)['clickId'], click);
-    expect(sink.completed, isTrue);
-    client.close();
-  });
+  scenario(
+    'rejection preserves Play evidence, retry permits later success',
+    () async {
+      final client = sdk();
+      sink.referrer = 'sm_click=$click';
+      sink.statuses.add(409);
+      await expectLater(client.start(), failure(SuperMacawError.rejected));
+      expect(sink.completed, isFalse);
+      await client.start();
+      expect(sink.requests.length, 2);
+      expect(sink.event(1)['clickId'], click);
+      expect(sink.completed, isTrue);
+      client.close();
+    },
+  );
 
   scenario('rejects malformed, redirected and mismatched responses', () async {
     final client = sdk();

@@ -2,11 +2,13 @@ part of '../supermacaw.dart';
 
 final _appKey = RegExp(r'^smpk_[a-f0-9]{48}$');
 final _domain = RegExp(
-    r'^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$',
-    caseSensitive: false);
+  r'^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$',
+  caseSensitive: false,
+);
 final _uuid = RegExp(
-    r'^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
-    caseSensitive: false);
+  r'^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+  caseSensitive: false,
+);
 final _reference = RegExp(r'^[a-zA-Z0-9_-]{2,128}$');
 final _eventName = RegExp(r'^[a-zA-Z][a-zA-Z0-9_.-]{0,63}$');
 final _accountId = RegExp(r'^[a-zA-Z0-9_.:-]{1,128}$');
@@ -40,10 +42,16 @@ Map<String, String>? _parse(String query, {required bool allowReference}) {
 }
 
 Map<String, String>? _link(Uri? url, String? host, String key, bool test) {
-  if (url == null || url.scheme != 'https' || url.userInfo.isNotEmpty ||
-      url.hasPort || url.toString().length > 4096) return null;
+  if (url == null ||
+      url.scheme != 'https' ||
+      url.userInfo.isNotEmpty ||
+      url.hasPort ||
+      url.toString().length > 4096)
+    return null;
   final merchant = url.host == host && url.path == '/sm/' + key;
-  final preview = test && url.host == 'api.supermacaw.com' &&
+  final preview =
+      test &&
+      url.host == 'api.supermacaw.com' &&
       url.path == '/api/mobile/r/' + key;
   if (!merchant && !preview) return null;
   return _parse(url.query, allowReference: true);

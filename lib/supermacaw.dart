@@ -11,7 +11,15 @@ part 'src/transport.dart';
 
 /// Stable error categories. Do not expose account IDs, raw URLs or response bodies.
 enum SuperMacawError {
-  configuration, input, native, storage, consent, network, rejected, response, closed
+  configuration,
+  input,
+  native,
+  storage,
+  consent,
+  network,
+  rejected,
+  response,
+  closed,
 }
 
 /// Safe to display as a diagnostic code. [status] is the HTTP status, if known.
@@ -22,14 +30,22 @@ final class SuperMacawException implements Exception {
   final int? status;
 
   @override
-  String toString() => 'SuperMacawException(' + code.name +
-      (status == null ? '' : ', HTTP ' + status.toString()) + ')';
+  String toString() =>
+      'SuperMacawException(' +
+      code.name +
+      (status == null ? '' : ', HTTP ' + status.toString()) +
+      ')';
 }
 
 /// An accepted observation. A receipt never authorizes a financial reward.
 final class SuperMacawReceipt {
-  const SuperMacawReceipt._(this.installId, this.attributed, this.clickId,
-      this.firstOpen, this.verified);
+  const SuperMacawReceipt._(
+    this.installId,
+    this.attributed,
+    this.clickId,
+    this.firstOpen,
+    this.verified,
+  );
 
   final String installId;
   final bool attributed;
@@ -48,8 +64,13 @@ final class SuperMacawReceipt {
         (data['clickId'] != null && !_validUuid(data['clickId']))) {
       throw const SuperMacawException(SuperMacawError.response);
     }
-    return SuperMacawReceipt._(expected, data['attributed'] as bool,
-        data['clickId'] as String?, data['firstOpen'] as bool, data['verified'] as bool);
+    return SuperMacawReceipt._(
+      expected,
+      data['attributed'] as bool,
+      data['clickId'] as String?,
+      data['firstOpen'] as bool,
+      data['verified'] as bool,
+    );
   }
 }
 
@@ -57,13 +78,17 @@ final class SuperMacawReceipt {
 final class SuperMacaw {
   /// [linkHost] is the exact hostname associated with the installed application.
   /// Omit it for store redirects, manual codes or authenticated account handoff.
-  SuperMacaw({required String publishableKey, String? linkHost, bool test = false})
-      : _key = publishableKey,
-        _host = linkHost?.toLowerCase(),
-        _test = test,
-        _platform = defaultTargetPlatform.name {
+  SuperMacaw({
+    required String publishableKey,
+    String? linkHost,
+    bool test = false,
+  }) : _key = publishableKey,
+       _host = linkHost?.toLowerCase(),
+       _test = test,
+       _platform = defaultTargetPlatform.name {
     if (!_appKey.hasMatch(_key) ||
-        (linkHost != null && (linkHost.length > 253 || !_domain.hasMatch(linkHost))) ||
+        (linkHost != null &&
+            (linkHost.length > 253 || !_domain.hasMatch(linkHost))) ||
         (_platform != 'iOS' && _platform != 'android')) {
       throw const SuperMacawException(SuperMacawError.configuration);
     }
@@ -121,7 +146,9 @@ final class SuperMacaw {
     return value;
   }
 
-  Future<SuperMacawReceipt> _queue(Future<SuperMacawReceipt> Function() operation) {
+  Future<SuperMacawReceipt> _queue(
+    Future<SuperMacawReceipt> Function() operation,
+  ) {
     final next = _tail.then((_) {
       _checkOpen();
       return operation();
@@ -130,7 +157,10 @@ final class SuperMacaw {
     return next;
   }
 
-  Future<SuperMacawReceipt> _send(String type, Map<String, String> fields) async {
+  Future<SuperMacawReceipt> _send(
+    String type,
+    Map<String, String> fields,
+  ) async {
     final installation = await installId();
     final id = await _native<String>('uuid');
     if (id == null || !_validUuid(id)) {
@@ -163,8 +193,10 @@ final class SuperMacaw {
         String? raw;
         if (_platform == 'android' && evidence == null) {
           try {
-            raw = await _native<String>('playReferrer', _scope)
-                .timeout(const Duration(seconds: 4), onTimeout: () => null);
+            raw = await _native<String>(
+              'playReferrer',
+              _scope,
+            ).timeout(const Duration(seconds: 4), onTimeout: () => null);
           } on SuperMacawException {
             // An unavailable Play service can be retried on the next launch.
           }
@@ -199,8 +231,12 @@ final class SuperMacaw {
     if (!_reference.hasMatch(value)) {
       throw const SuperMacawException(SuperMacawError.input);
     }
-    return _queue(() => _send('open',
-        _validUuid(value) ? {'clickId': value} : {'ref': value}));
+    return _queue(
+      () => _send(
+        'open',
+        _validUuid(value) ? {'clickId': value} : {'ref': value},
+      ),
+    );
   }
 
   /// Observe a successful login with an opaque account ID.
