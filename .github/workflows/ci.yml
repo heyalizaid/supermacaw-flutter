@@ -78,8 +78,27 @@ jobs:
       - run: flutter pub get
         working-directory: example
       - if: matrix.platform == 'android'
-        run: flutter build apk --debug
+        name: Build Android example
         working-directory: example
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$(mktemp)"
+          trap 'rm -f -- "$log"' EXIT
+          # Maven Central can rate limit Gradle on shared runners.
+          # Flutter retries immediately. Back off only on this HTTP 429.
+          for delay in 30 90 0; do
+            if flutter build apk --debug 2>&1 | tee "$log"; then
+              exit 0
+            else
+              status=$?
+            fi
+            if [[ "$delay" == 0 ]] || ! grep -Eq 'https://repo[.]maven[.]apache[.]org/maven2/[^[:space:]]+.*Received status code 429([^0-9]|$)' "$log"; then
+              exit "$status"
+            fi
+            echo "::warning::Maven Central rate limited Gradle. Retrying in ${delay}s."
+            sleep "$delay"
+          done
       - if: matrix.platform == 'ios'
         run: flutter build ios --simulator --debug --no-codesign
         working-directory: example
